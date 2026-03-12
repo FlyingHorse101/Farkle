@@ -1,6 +1,9 @@
 // FARKLE — Calm Table Edition (Language + Mode + Player Count + Names + Adaptive AI)
 
 import React, { useEffect, useMemo, useState, useRef } from "react";
+import DiceFace from "./components/DiceFace";
+import { rollDie, rollDice } from "./game/dice";
+import { calculateScore } from "./game/scoring";
 
 // ============================================================
 // Theme
@@ -63,25 +66,6 @@ const TEXTS = {
 // Dice SVG
 // ============================================================
 
-function DiceFace({ value }) {
-  const positions = {
-    1: [[50, 50]],
-    2: [[25, 25], [75, 75]],
-    3: [[25, 25], [50, 50], [75, 75]],
-    4: [[25, 25], [75, 25], [25, 75], [75, 75]],
-    5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]],
-    6: [[25, 25], [75, 25], [25, 50], [75, 50], [25, 75], [75, 75]]
-  };
-
-  return (
-    <svg viewBox="0 0 100 100" width="70" height="70">
-      {positions[value].map((p, i) => (
-        <circle key={i} cx={p[0]} cy={p[1]} r="7" fill={theme.pip} />
-      ))}
-    </svg>
-  );
-}
-
 // ============================================================
 // Debug / Test Mode
 // ============================================================
@@ -119,59 +103,14 @@ function debugLog(...args){
 // Dice utilities
 // ============================================================
 
-function rollDie() {
-  if (DEBUG && DEBUG_FORCED_ROLL && DEBUG_FORCED_ROLL.length) {
-    return DEBUG_FORCED_ROLL.shift();
-  }
-
-  const r = DEBUG && DEBUG_SEED !== null
-    ? seededRandom()
-    : Math.random();
-
-  return 1 + Math.floor(r * 6);
-}
-
 // original rollDie replaced
 function _rollDie_unused() {
   return rollDie();
 }
 
-function rollDice(count) {
-  return Array.from({ length: count }, rollDie);
-}
-
 // ============================================================
 // Scoring
 // ============================================================
-
-function calculateScore(dice) {
-  const counts = new Map();
-  dice.forEach((d) => counts.set(d, (counts.get(d) ?? 0) + 1));
-  const values = [...dice].sort((a, b) => a - b);
-  const set = new Set(dice);
-
-  const triples = [...counts.values()].filter((c) => c === 3).length;
-  const pairs = [...counts.values()].filter((c) => c === 2).length;
-
-  if (triples === 2) return 2500;
-  if (pairs === 3) return 1500;
-  if (values.length === 6 && values.every((v, i) => v === i + 1)) return 1500;
-  if ([1, 2, 3, 4, 5].every((x) => set.has(x))) return 1000;
-  if ([2, 3, 4, 5, 6].every((x) => set.has(x))) return 1000;
-
-  let score = 0;
-  for (const [num, count] of counts.entries()) {
-    if (count >= 3) {
-      const base = num === 1 ? 1000 : num * 100;
-      score += base * 2 ** (count - 3);
-    } else {
-      if (num === 1) score += count * 100;
-      if (num === 5) score += count * 50;
-    }
-  }
-
-  return score;
-}
 
 // ============================================================
 // Monte Carlo AI
@@ -927,7 +866,9 @@ export default function App() {
               if (rolling) return;
               setSelected(prev => prev.includes(i)
               ? prev.filter(x => x !== i)
-              : [...prev, i])}
+              : [...prev, i]
+            );
+            }}
             style={{
               width: 80,
               height: 80,
