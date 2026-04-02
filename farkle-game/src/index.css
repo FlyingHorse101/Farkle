@@ -109,3 +109,44 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+.farkle-name-input::placeholder {
+  color: rgba(60, 45, 30, 0.65);
+  opacity: 1;
+}
+
+.farkle-name-input:focus::placeholder {
+  color: rgba(60, 45, 30, 0.4);
+}
+
+/* ===== START BUTTON (FARKLE) ===== */
+
+.farkle-start-btn {
+  transition: all 0.2s ease;
+}
+
+/* НЕАКТИВНАЯ */
+.farkle-start-btn:disabled {
+  background: #b8b2a8;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* АКТИВНАЯ */
+.farkle-start-btn.active {
+  background: #2f6b3f; /* цвет сукна */
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* НАВЕДЕНИЕ */
+.farkle-start-btn.active:hover {
+  background: #3c8a52;
+  transform: translateY(-1px);
+}
+
+/* НАЖАТИЕ */
+.farkle-start-btn.active:active {
+  background: #2a5d37;
+  transform: translateY(0);
+}
